@@ -106,13 +106,8 @@ public final class SelectDestinationDialog extends DeprecatedFreeColDialog<Locat
 
         /** Basic destination comparator, that just uses the name field. */
         private static Comparator<Destination> nameComparator
-            = new Comparator<Destination>() {
-                    public int compare(Destination d1, Destination d2) {
-                        if (!(d1.location instanceof Settlement)) return -1;
-                        if (!(d2.location instanceof Settlement)) return 1;
-                        return d1.name.compareTo(d2.name);
-                    }
-                };
+            = Comparator.comparing((Destination d) -> d.location instanceof Settlement)
+                .thenComparing(d -> d.name);
 
         /** Distance comparator, uses turns field then falls back to names. */
         private static Comparator<Destination> distanceComparator
