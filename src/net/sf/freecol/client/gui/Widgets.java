@@ -126,6 +126,7 @@ import net.sf.freecol.common.i18n.Messages;
 import net.sf.freecol.common.metaserver.ServerInfo;
 import net.sf.freecol.common.model.Colony;
 import net.sf.freecol.common.model.DiplomaticTrade;
+import net.sf.freecol.common.model.EndTurnAlert;
 import net.sf.freecol.common.model.FoundingFather;
 import net.sf.freecol.common.model.FreeColGameObject;
 import net.sf.freecol.common.model.FreeColObject;
@@ -681,13 +682,14 @@ public final class Widgets {
     }
 
     /**
-     * Show the EndTurnDialog with given units that could still move.
+     * Show the EndTurnDialog with given units that could still move,
+     * and colonies that need attention.
      *
      * @param units A list of {@code Unit}s that could still move.
-     * @param handler A {@code DialogHandler} for the dialog response.
+     * @param alerts A list of {@code EndTurnAlert}s.
      */
-    public void showEndTurnDialog(List<Unit> units) {
-        final EndTurnDialog endTurnPanel = new EndTurnDialog(this.freeColClient, units);
+    public void showEndTurnDialog(List<Unit> units, List<EndTurnAlert> alerts) {
+        final EndTurnDialog endTurnPanel = new EndTurnDialog(this.freeColClient, units, alerts);
         this.canvas.showFreeColPanel(endTurnPanel, PopupPosition.LEFT, true);
     }
 
