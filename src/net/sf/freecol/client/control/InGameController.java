@@ -78,6 +78,7 @@ import net.sf.freecol.common.model.DiplomaticTrade;
 import net.sf.freecol.common.model.DiplomaticTrade.TradeContext;
 import net.sf.freecol.common.model.DiplomaticTrade.TradeStatus;
 import net.sf.freecol.common.model.Direction;
+import net.sf.freecol.common.model.EndTurnAlert;
 import net.sf.freecol.common.model.Europe;
 import net.sf.freecol.common.model.Europe.MigrationType;
 import net.sf.freecol.common.model.EuropeWas;
@@ -1100,9 +1101,10 @@ public final class InGameController extends FreeColClientHolder {
         
         if (showDialog) {
             List<Unit> units = transform(player.getUnits(), Unit::isCandidateForNextActiveUnit);
-            if (!units.isEmpty()) {
+            List<EndTurnAlert> alerts = EndTurnAlert.getAlerts(player);
+            if (!units.isEmpty() || !alerts.isEmpty()) {
                 // Modal dialog takes over
-                getGUI().showEndTurnDialog(units);
+                getGUI().showEndTurnDialog(units, alerts);
                 return;
             }
         }

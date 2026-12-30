@@ -52,6 +52,7 @@ import net.sf.freecol.client.gui.panel.MigPanel;
 import net.sf.freecol.client.gui.panel.Utility;
 import net.sf.freecol.client.gui.plaf.FreeColSelectedPanelUI;
 import net.sf.freecol.common.i18n.Messages;
+import net.sf.freecol.common.model.EndTurnAlert;
 import net.sf.freecol.common.model.StringTemplate;
 import net.sf.freecol.common.model.Unit;
 
@@ -74,8 +75,10 @@ public final class EndTurnDialog extends FreeColPanel {
      * 
      * @param freeColClient The {@code FreeColClient}
      * @param units The list of units that still have moves left.
+     * @param alerts The list of colonies that need attention.
      */
-    public EndTurnDialog(FreeColClient freeColClient, List<Unit> units) {
+    public EndTurnDialog(FreeColClient freeColClient, List<Unit> units,
+                         List<EndTurnAlert> alerts) {
         super(freeColClient, null, new MigLayout("wrap 1, fill", "[align center]", "[][][growprio 200][]"));
 
         final JLabel header = Utility.localizedHeader(Messages.nameKey("endTurnDialog"), Utility.FONTSPEC_TITLE);       

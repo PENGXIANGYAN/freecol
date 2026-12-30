@@ -98,6 +98,7 @@ import net.sf.freecol.common.metaserver.ServerInfo;
 import net.sf.freecol.common.model.Colony;
 import net.sf.freecol.common.model.DiplomaticTrade;
 import net.sf.freecol.common.model.Direction;
+import net.sf.freecol.common.model.EndTurnAlert;
 import net.sf.freecol.common.model.Europe;
 import net.sf.freecol.common.model.FoundingFather;
 import net.sf.freecol.common.model.FreeColGameObject;
@@ -2229,8 +2230,9 @@ public class SwingGUI extends GUI {
      * {@inheritDoc}
      */
     @Override
-    public void showEndTurnDialog(final List<Unit> units) {
-        this.widgets.showEndTurnDialog(units);
+    public void showEndTurnDialog(final List<Unit> units,
+                                  final List<EndTurnAlert> alerts) {
+        this.widgets.showEndTurnDialog(units, alerts);
     }
 
     /**

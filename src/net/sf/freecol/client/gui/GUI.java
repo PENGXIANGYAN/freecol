@@ -68,6 +68,7 @@ import net.sf.freecol.common.model.Constants.TradeBuyAction;
 import net.sf.freecol.common.model.Constants.TradeSellAction;
 import net.sf.freecol.common.model.DiplomaticTrade;
 import net.sf.freecol.common.model.Direction;
+import net.sf.freecol.common.model.EndTurnAlert;
 import net.sf.freecol.common.model.Europe;
 import net.sf.freecol.common.model.FoundingFather;
 import net.sf.freecol.common.model.FreeColGameObject;
@@ -2091,8 +2092,11 @@ public class GUI extends FreeColClientHolder {
      * Show a dialog for the end of turn.
      *
      * @param units A list of {@code Unit}s that can still move.
+     * @param alerts A list of {@code EndTurnAlert}s for colonies that
+     *     need attention.
      */
-    public void showEndTurnDialog(final List<Unit> units) {}
+    public void showEndTurnDialog(final List<Unit> units,
+                                  final List<EndTurnAlert> alerts) {}
 
     /**
      * Show an error panel.
