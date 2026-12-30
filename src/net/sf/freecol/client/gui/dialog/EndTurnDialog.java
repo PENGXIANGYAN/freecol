@@ -58,8 +58,9 @@ import net.sf.freecol.common.model.Unit;
 
 
 /**
- * Displays units that have no orders and allows the player to
- * either end turn immediately or stop to give them orders. 
+ * Displays colonies that are about to lose a colonist and units that
+ * have no orders, and allows the player to either end turn immediately
+ * or stop to deal with them.
  */
 public final class EndTurnDialog extends FreeColPanel {
 
@@ -68,6 +69,9 @@ public final class EndTurnDialog extends FreeColPanel {
 
     /** The list of units to display. */
     private final JList<UnitWrapper> unitList;
+
+    /** The list of colonies that need attention. */
+    private final JList<AlertWrapper> alertList;
 
 
     /**
@@ -79,7 +83,7 @@ public final class EndTurnDialog extends FreeColPanel {
      */
     public EndTurnDialog(FreeColClient freeColClient, List<Unit> units,
                          List<EndTurnAlert> alerts) {
-        super(freeColClient, null, new MigLayout("wrap 1, fill", "[align center]", "[][][growprio 200][]"));
+        super(freeColClient, null, new MigLayout("wrap 1, fill", "[align center]", "[][][][][growprio 200][]"));
 
         final JLabel header = Utility.localizedHeader(Messages.nameKey("endTurnDialog"), Utility.FONTSPEC_TITLE);       
         
@@ -115,9 +119,20 @@ public final class EndTurnDialog extends FreeColPanel {
 
         JScrollPane listScroller = new JScrollPane(this.unitList);
         
+        this.alertList = createAlertList(alerts);
+
         add(header, "growx, shrinkx");
-        add(text, "newline 20, growx, shrinkx, wmin 100");
-        add(listScroller, "newline 10, grow, shrink");
+        if (!alerts.isEmpty()) {
+            JTextArea alertText = Utility.localizedTextArea(StringTemplate
+                .template("endTurnDialog.colonies")
+                .addAmount("%number%", alerts.size()));
+            add(alertText, "newline 20, growx, shrinkx, wmin 100");
+            add(new JScrollPane(this.alertList), "newline 10, growx, shrink");
+        }
+        if (!units.isEmpty()) {
+            add(text, "newline 20, growx, shrinkx, wmin 100");
+            add(listScroller, "newline 10, grow, shrink");
+        }
         
         okButton = Utility.localizedButton("ok").withButtonStyle(ButtonStyle.IMPORTANT);
         okButton.addActionListener(ae -> {
@@ -138,6 +153,47 @@ public final class EndTurnDialog extends FreeColPanel {
                 cancelButton.doClick();
             }
         });
+    }
+
+    /**
+     * Create the list of colonies that need attention.
+     *
+     * @param alerts The {@code EndTurnAlert}s to list.
+     * @return The list component.
+     */
+    private JList<AlertWrapper> createAlertList(List<EndTurnAlert> alerts) {
+        DefaultListModel<AlertWrapper> model = new DefaultListModel<>();
+        for (EndTurnAlert alert : alerts) {
+            model.addElement(new AlertWrapper(alert));
+        }
+
+        final JList<AlertWrapper> list = new JList<>(model);
+        list.setVisibleRowCount(Math.min(4, alerts.size()));
+        list.setCellRenderer(new AlertCellRenderer());
+        list.getInputMap().put(KeyStroke.getKeyStroke("ENTER"), "select");
+        list.getActionMap().put("select", new AbstractAction() {
+                @Override
+                public void actionPerformed(ActionEvent ae) {
+                    selectAlert();
+                }
+            });
+        list.addListSelectionListener((ListSelectionEvent e) -> {
+                if (!e.getValueIsAdjusting()) selectAlert();
+            });
+        return list;
+    }
+
+    /**
+     * Open the colony of the current alert in the list.
+     *
+     * This dialog closes first, so that the colonies are checked again
+     * the next time the player ends the turn.
+     */
+    private void selectAlert() {
+        final AlertWrapper wrapper = this.alertList.getSelectedValue();
+        if (wrapper == null) return;
+        getGUI().removeComponent(this);
+        getGUI().showColonyPanel(wrapper.alert.getColony(), null);
     }
 
     /**
@@ -181,6 +237,43 @@ public final class EndTurnDialog extends FreeColPanel {
         @Override
         public String toString() {
             return name;
+        }
+    }
+
+    /**
+     * Wraps an alert for the same reason as {@link UnitWrapper}.
+     */
+    private static class AlertWrapper {
+
+        public final EndTurnAlert alert;
+        public final String message;
+
+
+        public AlertWrapper(EndTurnAlert alert) {
+            this.alert = alert;
+            this.message = Messages.message(alert.getMessage());
+        }
+
+        @Override
+        public String toString() {
+            return message;
+        }
+    }
+
+    private class AlertCellRenderer implements ListCellRenderer<AlertWrapper> {
+
+        @Override
+        public Component getListCellRendererComponent(JList<? extends AlertWrapper> list,
+                AlertWrapper value, int index, boolean isSelected, boolean cellHasFocus) {
+            final JPanel panel = new MigPanel(new MigLayout("", "[][grow, fill]"));
+            panel.setOpaque(false);
+            if (isSelected) {
+                panel.setUI((PanelUI)FreeColSelectedPanelUI.createUI(panel));
+            }
+            panel.add(new JLabel(new ImageIcon(getImageLibrary()
+                .getSmallerSettlementImage(value.alert.getColony()))));
+            panel.add(new JLabel(value.message));
+            return panel;
         }
     }
 
