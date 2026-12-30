@@ -9,6 +9,7 @@ All savegames (without mods) from 0.12.0 and up should continue working with 1.2
 * Changes the default for most confirm dialogs to OK instead of Cancel.
 * Lots of dialogs, that where previously popups outside the game window, have now moved into the main game window.
 * The end turn panel can now be resized.
+* The end turn panel now warns about colonies that will lose a colonist to starvation when the turn ends. Selecting a warning opens the colony.
 * 10 in now the minimum font size. This mitigates the effect from low reported DPI on macos when a non-native resolution is used.
 * Scroll bar speed is now adjusted according to the current font size. This applies when scrolling with the mouse wheel or the scroll bar buttons.
 * The resolution of the screen in fullscreen mode can now be configured in the Preferences.
